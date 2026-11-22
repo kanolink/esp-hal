@@ -314,6 +314,30 @@ impl<'d> Rtc<'d> {
         Duration::from_micros(crate::clock::rtc_ticks_to_us(self.time_since_boot_raw()))
     }
 
+    /// Returns the RTC timer count since the last power-on reset, in RTC slow clock ticks.
+    ///
+    /// Like [`Self::time_since_power_up`], the count keeps running through every reset and sleep
+    /// other than a power-on reset. Unlike it, the count does not depend on the RTC slow clock
+    /// calibration, which is measured again at every boot and before deep sleep. Converting the
+    /// whole count with a new calibration rescales all the time since power-up; storing a count
+    /// with a time and converting only the ticks counted after it with
+    /// [`Self::rtc_ticks_to_us`] keeps the error to the time since that count was taken.
+    ///
+    /// This corresponds to `rtc_time_get()` in ESP-IDF.
+    #[cfg(lp_timer_driver_supported)]
+    pub fn time_since_power_up_ticks(&self) -> u64 {
+        self.time_since_boot_raw()
+    }
+
+    /// Converts RTC slow clock ticks to microseconds, using the RTC slow clock calibration
+    /// measured at this boot.
+    ///
+    /// This corresponds to `rtc_time_slowclk_to_us(ticks, esp_clk_slowclk_cal_get())` in ESP-IDF.
+    #[cfg(lp_timer_driver_supported)]
+    pub fn rtc_ticks_to_us(&self, ticks: u64) -> u64 {
+        crate::clock::rtc_ticks_to_us(ticks)
+    }
+
     /// Reads the current value of the boot time registers in microseconds.
     #[cfg(lp_timer_driver_supported)]
     fn boot_time_us(&self) -> u64 {

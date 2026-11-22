@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- RTC: `Rtc::time_since_power_up_ticks` reads the raw RTC timer count, and `Rtc::rtc_ticks_to_us` converts ticks with the current calibration
 
 ### Changed
 
